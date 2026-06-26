@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexTx - Transaction Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary-glow: linear-gradient(135deg, #6366f1, #a855f7);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.15) 0%, transparent 40%);
+        }
+
+        header {
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 15, 25, 0.5);
+            backdrop-filter: blur(12px);
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            background: var(--primary-glow);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge {
+            background: rgba(99, 102, 241, 0.1);
+            color: #818cf8;
+            padding: 0.4rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem 4rem;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #818cf8;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tx-id-container {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            background: var(--primary-glow);
+            color: #fff;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            opacity: 1;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .stat-val {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+            color: #818cf8;
+        }
+
+        .console-log {
+            background: #030712;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            padding: 1rem;
+            height: 250px;
+            overflow-y: auto;
+            color: #34d399;
+        }
+
+        .log-entry {
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+            word-break: break-all;
+        }
+
+        .log-time {
+            color: #6b7280;
+            margin-right: 0.5rem;
+        }
+
+        .log-error {
+            color: var(--error);
+        }
+
+        .log-warning {
+            color: var(--warning);
+        }
+
+        .log-info {
+            color: #60a5fa;
+        }
+
+        .leaderboard-rank {
+            font-weight: 700;
+            color: #a855f7;
+            width: 40px;
+        }
+
+        .card-header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header-actions h2 {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ApexTx Dashboard</h1>
+        <span class="badge">Live Connection OK</span>
+    </header>
+
+    <main>
+        <div class="left-col">
+            <div class="card">
+                <h2>Initiate Transaction</h2>
+                <form id="txForm">
+                    <div class="form-group">
+                        <label for="userId">User ID</label>
+                        <input type="text" id="userId" placeholder="e.g. user_101" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">Amount ($)</label>
+                        <input type="number" id="amount" step="0.01" min="0.01" placeholder="e.g. 250.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="transactionId">Transaction ID</label>
+                        <div class="tx-id-container">
+                            <input type="text" id="transactionId" required>
+                            <button type="button" class="btn btn-secondary" id="regenTxId">Regen</button>
+                        </div>
+                    </div>
+                    <div class="actions-row">
+                        <button type="submit" class="btn">Process Transaction</button>
+                        <button type="button" class="btn btn-danger" id="simulateCollision">Simulate Concurrency</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>User Summary Lookup</h2>
+                <div class="form-group" style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+                    <input type="text" id="searchUserId" placeholder="Enter User ID to lookup...">
+                    <button type="button" class="btn btn-secondary" id="lookupBtn">Query</button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <label>User ID</label>
+                        <div class="stat-val" id="resUserId">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <label>Total Volume</label>
+                        <div class="stat-val" id="resTotalVolume">$0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <label>Transaction Count</label>
+                        <div class="stat-val" id="resTxCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <label>Avg Value</label>
+                        <div class="stat-val" id="resAvgVal">$0.00</div>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+                    Last updated: <span id="resLastUpdated">Never</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-col">
+            <div class="card">
+                <div class="card-header-actions">
+                    <h2>Live Leaderboard</h2>
+                    <button type="button" class="btn btn-secondary" id="refreshRanking">Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>User</th>
+                                <th>Volume</th>
+                                <th>Tx Count</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rankingBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted);">No records found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Request Console Logs</h2>
+                <div class="console-log" id="consoleLog"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const userIdInput = document.getElementById('userId');
+        const amountInput = document.getElementById('amount');
+        const txIdInput = document.getElementById('transactionId');
+        const regenBtn = document.getElementById('regenTxId');
+        const txForm = document.getElementById('txForm');
+        const simulateBtn = document.getElementById('simulateCollision');
+        const searchUserIdInput = document.getElementById('searchUserId');
+        const lookupBtn = document.getElementById('lookupBtn');
+        const refreshRankingBtn = document.getElementById('refreshRanking');
+        const rankingBody = document.getElementById('rankingBody');
+        const consoleLog = document.getElementById('consoleLog');
+
+        function generateUUID() {
+            return 'tx-' + Math.random().toString(36).substr(2, 9) + '-' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function setRandomTxId() {
+            txIdInput.value = generateUUID();
+        }
+
+        function logToConsole(message, type = 'success') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry`;
+            if (type === 'error') entry.classList.add('log-error');
+            if (type === 'warning') entry.classList.add('log-warning');
+            if (type === 'info') entry.classList.add('log-info');
+            
+            const timestamp = new Date().toLocaleTimeString();
+            entry.innerHTML = `<span class="log-time">[${timestamp}]</span> ${message}`;
+            consoleLog.appendChild(entry);
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+
+        async function updateLeaderboard() {
+            try {
+                const res = await fetch('/ranking');
+                if (!res.ok) throw new Error('Ranking fetch failed');
+                const data = await res.json();
+                
+                rankingBody.innerHTML = '';
+                if (data.length === 0) {
+                    rankingBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No records found.</td></tr>`;
+                    return;
+                }
+
+                data.forEach((row, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="leaderboard-rank">#${idx + 1}</td>
+                        <td>${row.userId}</td>
+                        <td>$${row.totalVolume.toFixed(2)}</td>
+                        <td>${row.transactionCount}</td>
+                        <td style="font-weight: 600; color: #818cf8;">${row.score}</td>
+                    `;
+                    rankingBody.appendChild(tr);
+                });
+            } catch (err) {
+                logToConsole(`Error updating leaderboard: ${err.message}`, 'error');
+            }
+        }
+
+        async function fetchUserSummary(userId) {
+            if (!userId) return;
+            try {
+                const res = await fetch(`/summary/${userId}`);
+                if (!res.ok) throw new Error('Summary fetch failed');
+                const data = await res.json();
+                
+                document.getElementById('resUserId').textContent = data.userId;
+                document.getElementById('resTotalVolume').textContent = `$${data.totalVolume.toFixed(2)}`;
+                document.getElementById('resTxCount').textContent = data.transactionCount;
+                document.getElementById('resAvgVal').textContent = `$${data.averageTransactionValue.toFixed(2)}`;
+                document.getElementById('resLastUpdated').textContent = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : 'N/A';
+                
+                logToConsole(`Fetched stats for user ${userId}`, 'info');
+            } catch (err) {
+                logToConsole(`Error fetching user summary: ${err.message}`, 'error');
+            }
+        }
+
+        async function handleTransactionSubmit(event) {
+            if (event) event.preventDefault();
+            
+            const payload = {
+                userId: userIdInput.value.trim(),
+                amount: parseFloat(amountInput.value),
+                transactionId: txIdInput.value.trim()
+            };
+
+            logToConsole(`POST /transaction -> ID: ${payload.transactionId}, User: ${payload.userId}, Amount: $${payload.amount}`, 'info');
+
+            try {
+                const res = await fetch('/transaction', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    if (data.message && data.message.includes('Duplicate')) {
+                        logToConsole(`Response ${res.status}: ${data.message} [Idempotency Active]`, 'warning');
+                    } else {
+                        logToConsole(`Response ${res.status}: ${data.message}`, 'success');
+                    }
+                    updateLeaderboard();
+                    fetchUserSummary(payload.userId);
+                    setRandomTxId();
+                } else {
+                    logToConsole(`Response ${res.status}: ${data.detail || 'Request failed'}`, 'error');
+                }
+            } catch (err) {
+                logToConsole(`Network Error: ${err.message}`, 'error');
+            }
+        }
+
+        async function runConcurrencySimulation() {
+            const uid = userIdInput.value.trim() || 'concurrent_user';
+            const amt = parseFloat(amountInput.value) || 100.00;
+            const sharedTxId = generateUUID();
+
+            logToConsole(`Starting simulation. Sending 5 identical requests concurrently...`, 'info');
+            logToConsole(`Shared TxID: ${sharedTxId}, User: ${uid}, Amt: $${amt}`, 'info');
+
+            const requests = Array.from({ length: 5 }).map(() => {
+                return fetch('/transaction', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: uid,
+                        amount: amt,
+                        transactionId: sharedTxId
+                    })
+                });
+            });
+
+            try {
+                const responses = await Promise.all(requests);
+                for (let i = 0; i < responses.length; i++) {
+                    const status = responses[i].status;
+                    const data = await responses[i].json();
+                    if (responses[i].ok) {
+                        if (data.message && data.message.includes('Duplicate')) {
+                            logToConsole(`Req ${i + 1} -> Status ${status}: ${data.message} (Duplicate Ignored)`, 'warning');
+                        } else {
+                            logToConsole(`Req ${i + 1} -> Status ${status}: ${data.message} (First Request Succeeded)`, 'success');
+                        }
+                    } else {
+                        logToConsole(`Req ${i + 1} -> Status ${status}: ${data.detail || 'Failed'}`, 'error');
+                    }
+                }
+                updateLeaderboard();
+                fetchUserSummary(uid);
+                setRandomTxId();
+            } catch (err) {
+                logToConsole(`Simulation network error: ${err.message}`, 'error');
+            }
+        }
+
+        regenBtn.addEventListener('click', setRandomTxId);
+        txForm.addEventListener('submit', handleTransactionSubmit);
+        simulateBtn.addEventListener('click', runConcurrencySimulation);
+
+        lookupBtn.addEventListener('click', () => {
+            const uid = searchUserIdInput.value.trim();
+            if (uid) fetchUserSummary(uid);
+        });
+
+        refreshRankingBtn.addEventListener('click', updateLeaderboard);
+
+        window.onload = () => {
+            setRandomTxId();
+            updateLeaderboard();
+            logToConsole('ApexTx Dashboard initialized.', 'info');
+        };
+    </script>
+</body>
+</html>
